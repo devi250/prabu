@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { StatusBadge } from "@/components/status-badge";
 import { tickets, type TicketStatus } from "@/lib/tickets";
@@ -71,7 +72,14 @@ export default function Home() {
                 {filteredTickets.map((ticket) => (
                   <tr key={ticket.id}>
                     <td className="px-4 py-3 text-neutral-600">{ticket.id}</td>
-                    <td className="px-4 py-3">{ticket.title}</td>
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/tickets/${ticket.id}`}
+                        className="text-blue-600 hover:underline"
+                      >
+                        {ticket.title}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={ticket.status} />
                     </td>
