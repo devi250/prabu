@@ -1,13 +1,17 @@
-import Link from "next/link";
-import { StatusBadge } from "@/components/status-badge";
-import { tickets } from "@/lib/tickets";
+"use client";
 
-export default async function TicketPage({
+import Link from "next/link";
+import { use } from "react";
+import { StatusBadge } from "@/components/status-badge";
+import { useTickets } from "@/lib/ticket-store";
+
+export default function TicketPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const { id } = use(params);
+  const tickets = useTickets();
   const ticket = tickets.find((item) => item.id === Number(id));
 
   return (
