@@ -21,10 +21,19 @@ export default function NewTicketPage() {
       setError("Please enter a title");
       return;
     }
-    addTicket({
+    const ticket = addTicket({
       title: title.trim(),
       description: description.trim(),
       priority,
+    });
+    void fetch("/api/notify/ticket-raised", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ticket),
+      keepalive: true,
+    }).catch((error) => {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.error(`Email request failed: ${reason}`);
     });
     router.push("/");
   }
