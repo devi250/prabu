@@ -5,6 +5,7 @@ import {
   tickets as initialTickets,
   type Ticket,
   type TicketPriority,
+  type TicketStatus,
 } from "@/lib/tickets";
 
 let currentTickets: Ticket[] = [...initialTickets];
@@ -38,6 +39,22 @@ export function addTicket(input: {
   currentTickets = [...currentTickets, ticket];
   listeners.forEach((listener) => listener());
   return ticket;
+}
+
+export function updateStoredTicket(
+  id: number,
+  patch: { status?: TicketStatus; priority?: TicketPriority }
+) {
+  let changed = false;
+  const nextTickets = currentTickets.map((ticket) => {
+    if (ticket.id !== id) return ticket;
+    changed = true;
+    return { ...ticket, ...patch };
+  });
+  if (changed) {
+    currentTickets = nextTickets;
+    listeners.forEach((listener) => listener());
+  }
 }
 
 export function useTickets() {
