@@ -11,7 +11,7 @@ export type TicketEmailInfo = {
   priority: string;
 };
 
-async function sendEmail(subject: string, text: string): Promise<void> {
+async function sendEmail(subject: string, text: string): Promise<boolean> {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   const to = process.env.NOTIFY_EMAIL;
@@ -20,7 +20,7 @@ async function sendEmail(subject: string, text: string): Promise<void> {
     console.error(
       "Email not sent: GMAIL_USER, GMAIL_APP_PASSWORD or NOTIFY_EMAIL is missing."
     );
-    return;
+    return false;
   }
 
   try {
@@ -35,16 +35,18 @@ async function sendEmail(subject: string, text: string): Promise<void> {
       subject,
       text,
     });
+    return true;
   } catch (error) {
     let reason = error instanceof Error ? error.message : String(error);
     reason = reason.split(pass).join("[redacted]");
     console.error(`Email not sent: ${reason}`);
+    return false;
   }
 }
 
 export async function sendTicketRaisedEmail(
   ticket: TicketEmailInfo
-): Promise<void> {
+): Promise<boolean> {
   const subject = `Ticket ${ticket.id} raised`;
   const body = [
     `Title: ${ticket.title}`,
@@ -52,12 +54,12 @@ export async function sendTicketRaisedEmail(
     `Description: ${ticket.description}`,
   ].join("\n");
 
-  await sendEmail(subject, body);
+  return sendEmail(subject, body);
 }
 
 export async function sendTicketAnsweredEmail(
   ticketId: number,
   reply: string
-): Promise<void> {
-  await sendEmail(`Ticket ${ticketId} answered`, reply);
+): Promise<boolean> {
+  return sendEmail(`Ticket ${ticketId} answered`, reply);
 }
